@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SkybookSeatStatusChangedV1",
+  "type": "object",
+  "required": ["id", "source", "type", "specversion", "time", "data"],
+  "properties": {
+    "id": { "type": "string" },
+    "source": { "type": "string" },
+    "type": { "type": "string", "const": "com.skybook.seat.status.changed.v1" },
+    "specversion": { "type": "string", "const": "1.0" },
+    "time": { "type": "string" },
+    "correlationId": { "type": ["string", "null"] },
+    "traceparent": { "type": ["string", "null"] },
+    "data": {
+      "type": "object",
+      "required": ["flightId", "action", "seatNumbers", "occurredAt"],
+      "properties": {
+        "flightId": { "type": "string" },
+        "action": { "type": "string" },
+        "seatNumbers": { "type": "array" },
+        "occurredAt": { "type": "string" }
+      }
+    }
+  }
+}
