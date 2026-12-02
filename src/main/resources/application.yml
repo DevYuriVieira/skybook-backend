@@ -1,0 +1,74 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: skybook-backend
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:skybook}
+    username: ${POSTGRES_USER:skybook}
+    password: ${POSTGRES_PASSWORD:skybook_dev_password}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: skybook-backend
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+
+skybook:
+  security:
+    jwt-secret: ${JWT_SECRET:skybook-dev-super-secret-signing-key-change-me-in-production-2026}
+    jwt-expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  reservation:
+    seat-hold-ttl-seconds: ${SKYBOOK_SEAT_HOLD_TTL_SECONDS:600}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-none}] %logger{36} - %msg%n"
+  level:
+    com.skybook: INFO
+    org.springframework.security: WARN
