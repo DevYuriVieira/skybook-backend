@@ -29,7 +29,7 @@ public class BoardingPassJpaEntity {
     @Column(name = "boarding_group", nullable = false, length = 20)
     private String boardingGroup;
 
-    @Column(name = "qr_payload", nullable = false, length = 255)
+    @Column(name = "qr_payload", nullable = false, length = 512)
     private String qrPayload;
 
     @Column(name = "issued_at", nullable = false)
