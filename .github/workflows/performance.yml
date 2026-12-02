@@ -1,0 +1,82 @@
+name: Performance Benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'k6 script to execute'
+        required: true
+        default: 'load-tests/k6-skybook-baseline.js'
+        type: choice
+        options:
+          - load-tests/k6-skybook-baseline.js
+          - load-tests/k6-skybook-ratelimit-burst.js
+          - load-tests/k6-skybook-seat-contention.js
+  schedule:
+    - cron: '0 4 * * 0'
+
+jobs:
+  k6-benchmark:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: skybook
+          POSTGRES_USER: skybook
+          POSTGRES_PASSWORD: skybook_dev_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skybook -d skybook"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Install k6
+        run: |
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69 || true
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update && sudo apt-get install -y k6
+
+      - name: Build & Boot Skybook Backend
+        run: |
+          mvn -B package -DskipTests
+          nohup java -jar target/skybook-backend-0.1.0-SNAPSHOT.jar > api.log 2>&1 &
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:8080/api/v1/health/ready; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat api.log
+          exit 1
+
+      - name: Execute k6 Benchmark
+        run: k6 run ${{ github.event.inputs.script || 'load-tests/k6-skybook-baseline.js' }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skybook-k6-api-log
+          path: api.log
