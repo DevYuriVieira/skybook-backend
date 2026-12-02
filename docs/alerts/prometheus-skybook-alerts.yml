@@ -1,0 +1,47 @@
+groups:
+  - name: skybook-sre-alerts
+    rules:
+      - alert: SkybookOutboxDeadLettersDetected
+        expr: increase(skybook_outbox_dead_lettered_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          service: skybook-backend
+        annotations:
+          summary: "Skybook outbox events transitioned to DEAD LETTER (FAILED)"
+          description: "OutboxRelayScheduler exhausted MAX_RETRIES=5. Run outbox-dead-letter-triage runbook."
+
+      - alert: SkybookHigh5xxErrorRate
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{application="skybook-backend",outcome="SERVER_ERROR"}[5m]))
+            /
+            clamp_min(sum(rate(http_server_requests_seconds_count{application="skybook-backend"}[5m])), 0.001)
+          ) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+          service: skybook-backend
+        annotations:
+          summary: "Skybook 5xx error ratio exceeded 1%"
+          description: "Observed >1% 5xx responses over a 5-minute window."
+
+      - alert: SkybookApiLatencyP95Breach
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application="skybook-backend"}[5m])) by (le)) > 0.25
+        for: 5m
+        labels:
+          severity: warning
+          service: skybook-backend
+        annotations:
+          summary: "Skybook API p95 latency exceeded 250ms SLO"
+          description: "Inspect PostgreSQL lock contention and Redis FX cache hit ratio."
+
+      - alert: SkybookSseSubscriberSpike
+        expr: skybook_sse_active_subscribers{application="skybook-backend"} > 5000
+        for: 3m
+        labels:
+          severity: warning
+          service: skybook-backend
+        annotations:
+          summary: "High concurrent SSE subscriber count per replica"
+          description: "Scale out skybook-backend replicas behind Nginx SSE proxy."
