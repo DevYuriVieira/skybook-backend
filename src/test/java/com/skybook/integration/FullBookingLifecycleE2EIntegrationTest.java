@@ -12,11 +12,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.skybook.support.TestDataSeeder;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -36,6 +38,9 @@ class FullBookingLifecycleE2EIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired(required = false)
+    private StringRedisTemplate redisTemplate;
+
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
     private static final AtomicInteger CLIENT_IP_SEQ = new AtomicInteger(10);
 
@@ -45,7 +50,13 @@ class FullBookingLifecycleE2EIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        TestDataSeeder.clearRedisTestKeys(redisTemplate);
         TestDataSeeder.resetAndSeedCatalog(jdbcTemplate);
+    }
+
+    @AfterEach
+    void tearDown() {
+        TestDataSeeder.clearRedisTestKeys(redisTemplate);
     }
 
     @Test

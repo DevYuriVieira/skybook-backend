@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Set;
 import java.util.UUID;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public final class TestDataSeeder {
@@ -16,6 +18,20 @@ public final class TestDataSeeder {
     public static final UUID FLIGHT_DOH_AKL_ID = UUID.fromString("33333333-3333-3333-3333-333333333302");
 
     private TestDataSeeder() {
+    }
+
+    public static void clearRedisTestKeys(StringRedisTemplate redisTemplate) {
+        if (redisTemplate == null) {
+            return;
+        }
+        try {
+            Set<String> keys = redisTemplate.keys("skybook:*");
+            if (keys != null && !keys.isEmpty()) {
+                redisTemplate.delete(keys);
+            }
+        } catch (RuntimeException ignored) {
+            // Redis may be offline during local H2-only test runs
+        }
     }
 
     public static void resetAndSeedCatalog(JdbcTemplate jdbc) {

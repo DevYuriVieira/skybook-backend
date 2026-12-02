@@ -13,11 +13,13 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -39,6 +41,9 @@ class MultiUserSecurityGateIntegrationTest {
     @Autowired
     private JwtTokenService jwtTokenService;
 
+    @Autowired(required = false)
+    private StringRedisTemplate redisTemplate;
+
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
     private static final AtomicInteger CLIENT_IP_SEQ = new AtomicInteger(100);
 
@@ -49,6 +54,7 @@ class MultiUserSecurityGateIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        TestDataSeeder.clearRedisTestKeys(redisTemplate);
         TestDataSeeder.resetAndSeedCatalog(jdbcTemplate);
 
         String regA = mockMvc.perform(post("/api/v1/auth/register")
@@ -94,6 +100,11 @@ class MultiUserSecurityGateIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         reservationAId = jsonMapper.readTree(resJson).get("id").asString();
+    }
+
+    @AfterEach
+    void tearDown() {
+        TestDataSeeder.clearRedisTestKeys(redisTemplate);
     }
 
     @Test
