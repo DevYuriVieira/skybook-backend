@@ -1,0 +1,51 @@
+# Full-Stack Development override: Bind Mount + Hot Reload + Compose Watch
+# Usage (from skybook-backend):
+#   docker compose --profile fullstack -f docker-compose.yml -f docker-compose.dev.yml up --build
+#   # or with Compose Watch (auto sync+restart on Java src/ & instant Vite HMR on React src/):
+#   docker compose --profile fullstack -f docker-compose.yml -f docker-compose.dev.yml watch
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    container_name: skybook-backend-dev
+    volumes:
+      - ./src:/app/src
+      - ./pom.xml:/app/pom.xml:ro
+      - skybook_m2:/root/.m2
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./src
+          target: /app/src
+        - action: rebuild
+          path: ./pom.xml
+
+  frontend:
+    build:
+      context: ${FRONTEND_CONTEXT:-../../React-Angular/skybook-frontend}
+      dockerfile: Dockerfile
+      target: dev
+    container_name: skybook-frontend-dev
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      VITE_PROXY_TARGET: http://backend:8080
+      VITE_API_BASE_URL: /api/v1
+    ports: !override
+      - "${FRONTEND_DEV_PORT:-5173}:5173"
+    volumes:
+      # Bind mount React/Three.js source + anonymous volume preserving container node_modules
+      - ${FRONTEND_CONTEXT:-../../React-Angular/skybook-frontend}:/app
+      - /app/node_modules
+    develop:
+      watch:
+        - action: sync
+          path: ${FRONTEND_CONTEXT:-../../React-Angular/skybook-frontend}/src
+          target: /app/src
+        - action: rebuild
+          path: ${FRONTEND_CONTEXT:-../../React-Angular/skybook-frontend}/package.json
+
+volumes:
+  skybook_m2:
