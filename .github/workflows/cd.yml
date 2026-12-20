@@ -47,7 +47,29 @@ jobs:
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || github.event.workflow_run.head_branch == 'main' }}
             type=sha,format=short,prefix=sha-
             type=semver,pattern={{version}}
-      - uses: docker/build-push-action@v6
+      - name: Build local OCI image for security scan
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          load: true
+          push: false
+          tags: skybook-backend:scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Scan OCI container image (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'image'
+          image-ref: 'skybook-backend:scan'
+          format: 'table'
+          severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Push OCI container image to GHCR
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
@@ -55,4 +77,3 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
