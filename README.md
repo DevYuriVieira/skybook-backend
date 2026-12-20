@@ -822,9 +822,11 @@ skybook-backend/
 │   │   ├── contracts/events/   # 3 JSON Schemas v7 (CloudEvents v1.0)
 │   │   └── db/migration/       # Flyway V1__ through V5__
 │   └── test/java/com/skybook/  # 41 test suites (184 tests + 14 ArchUnit rules)
+├── .dockerignore               # Excludes target/, .git/, .env and logs from Docker context
 ├── .env.example
-├── Dockerfile                  # Multi-stage Java 21 + ZGC + non-root skybook
+├── Dockerfile                  # Multi-stage Java 21 (dev + prod ZGC non-root skybook)
 ├── docker-compose.yml          # PG16 + Redis7 + fullstack & observability profiles
+├── docker-compose.dev.yml      # Full-stack dev override (Bind Mount + Hot Reload + Compose Watch)
 ├── pom.xml                     # Spring Boot 4.1.1, JaCoCo >= 80%, PITest >= 80%
 └── README.md
 ```
@@ -930,6 +932,11 @@ mvn test-compile -Pmutation "-Djacoco.skip=true" org.pitest:pitest-maven:mutatio
 
 # 5. Start full containerized stack (Backend + Frontend + Prometheus)
 docker compose --profile fullstack --profile observability up --build
+
+# 6. Start full-stack dev stack with Bind Mount + Hot Reload (Vite HMR + Spring Boot + Compose Watch)
+docker compose --profile fullstack -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Or with Compose Watch (auto sync+restart on Java src/ & instant Vite HMR on React src/):
+docker compose --profile fullstack -f docker-compose.yml -f docker-compose.dev.yml watch
 ```
 
 ---
@@ -1874,9 +1881,11 @@ skybook-backend/
 │   │   ├── contracts/events/   # 3 JSON Schemas v7 (CloudEvents v1.0)
 │   │   └── db/migration/       # Flyway V1__ a V5__
 │   └── test/java/com/skybook/  # 41 suítes de teste (184 testes + 14 regras ArchUnit)
+├── .dockerignore               # Exclui target/, .git/, .env e logs do contexto Docker
 ├── .env.example
-├── Dockerfile                  # Multi-stage Java 21 + ZGC + non-root skybook
+├── Dockerfile                  # Multi-stage Java 21 (dev + prod ZGC non-root skybook)
 ├── docker-compose.yml          # PG16 + Redis7 + perfis fullstack & observability
+├── docker-compose.dev.yml      # Override dev full-stack (Bind Mount + Hot Reload + Compose Watch)
 ├── pom.xml                     # Spring Boot 4.1.1, JaCoCo >= 80%, PITest >= 80%
 └── README.md
 ```
@@ -1982,6 +1991,11 @@ mvn test-compile -Pmutation "-Djacoco.skip=true" org.pitest:pitest-maven:mutatio
 
 # 5. Subir stack completa containerizada (Backend + Frontend + Prometheus)
 docker compose --profile fullstack --profile observability up --build
+
+# 6. Subir stack full-stack em modo Dev com Bind Mount + Hot Reload (Vite HMR + Spring Boot + Compose Watch)
+docker compose --profile fullstack -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Ou com Compose Watch (sync+restart automático em src/ Java + HMR instantâneo no React):
+docker compose --profile fullstack -f docker-compose.yml -f docker-compose.dev.yml watch
 ```
 
 ---
