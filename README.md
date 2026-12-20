@@ -52,7 +52,7 @@
 | **Automated Testing** | **184 Surefire tests** (`183` passing, `0` failures, `0` errors, `1` Docker-only Testcontainers skip) · **14 ArchUnit rules** · **0 compiler warnings** (`136` main + `41` test Java sources) |
 | **JaCoCo Coverage (Gate &ge; 80%)** | **`95.53%` instructions (`7,526/7,878`) · `82.85%` branches (`459/554`) · `95.40%` lines (`1,598/1,675`)** across `100` classes (including `Jpa*Adapter*` and `*Specifications*`) |
 | **PITest Mutation (Gate &ge; 80%)** | **`92%` mutants killed (`235/255`) · `96%` line coverage (`415/434`) · `94%` test strength (`577` runs)** across **15 critical classes** |
-| **Containerization & CI/CD** | Non-root Alpine multi-stage Dockerfile (`skybook`), modular `docker-compose.yml` (`fullstack`, `observability`), and GitHub Actions (`ci.yml`, `cd.yml` GHCR, `performance.yml`) + Trivy |
+| **Containerization & CI/CD** | Non-root Alpine multi-stage Dockerfile (`dev` + `prod` `skybook`), modular `docker-compose.yml` + `docker-compose.dev.yml` (Bind Mount/Watch), and GitHub Actions (`ci.yml`, `cd.yml` with **Trivy OCI image scan** before GHCR push, `performance.yml`) |
 | **Technical Governance & SRE** | **4 formal ADRs**, **3 SRE Runbooks** for incident remediation, and **3 reproducible k6 load profiles** |
 
 ---
@@ -1253,7 +1253,7 @@ flowchart LR
 | **Testes Automatizados** | **184 testes Surefire** (`183` aprovados, `0` falhas, `0` erros, `1` skip Docker-only Testcontainers) · **14 regras ArchUnit** · **0 warnings de compilação** (`136` fontes main + `41` suítes de teste) |
 | **Cobertura JaCoCo (Gate &ge; 80%)** | **`95.53%` instruções (`7.526/7.878`) · `82.85%` branches (`459/554`) · `95.40%` linhas (`1.598/1.675`)** sobre `100` classes (incluindo `Jpa*Adapter*` e `*Specifications*`) |
 | **Mutação PITest (Gate &ge; 80%)** | **`92%` mutantes mortos (`235/255`) · `96%` cobertura nas mutadas (`415/434`) · `94%` test strength (`577` runs)** sobre **15 classes críticas** |
-| **Containerização & CI/CD** | Dockerfile multi-stage Alpine não-root (`skybook`), `docker-compose.yml` modular (`fullstack`, `observability`) e pipelines GitHub Actions (`ci.yml`, `cd.yml` GHCR, `performance.yml`) + Trivy |
+| **Containerização & CI/CD** | Dockerfile multi-stage Alpine não-root (`dev` + `prod` `skybook`), `docker-compose.yml` + `docker-compose.dev.yml` (Bind Mount/Watch) e pipelines GitHub Actions (`ci.yml`, `cd.yml` com **scan Trivy na imagem OCI** antes do push no GHCR, `performance.yml`) |
 | **Governança Técnica & SRE** | **4 ADRs formais**, **3 Runbooks SRE** de resposta a incidentes e **3 perfis de carga k6** reprodutíveis |
 
 ---
